@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "neon": {
+      "computedHash": "5f2402fe58ff09ebe7de15709462fc9f5a76f26bd66c317f2de3464bdf0e16a2",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:1816bc0a6bca227c73050a7e3a6ce469ef965e58aeadd2601e25811d3771c920"
+    },
+    "neon-ai-gateway": {
+      "computedHash": "8e3589af541206b8e59b896a09182c8c823fa28f4a86e27c52f20d433c54c194",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:348fc982c35310e1285fd96516df40a140b3122c826c299935b49579ca440085"
+    },
+    "neon-auth": {
+      "computedHash": "c586e2736f922b541a6cd270db3b174ec56407a2fb979eea6fae3931c93b8db8",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:02d5e28b162fa9d351023114489eeac88e35365deae85d6bc9683019bd2d7e6b"
+    },
+    "neon-functions": {
+      "computedHash": "b95f78d2cd1803eb926c638107fdf8340d0ed41ee99a34a1a8cbd965df21edf4",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:aa77db5998ff8a8feb9cfbe36966ca60d0b332a6e62b0a5ad2062c7a4e756ee7"
+    },
+    "neon-object-storage": {
+      "computedHash": "7d87cd45ee201443c4330effd0423c9283fc20fe35e8d000adf381fc52cf7e55",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:eb7958dbd27dd1a0ec5b2a9f29ba11928517864ea2dd41e568314ba735c182da"
+    },
+    "neon-postgres": {
+      "computedHash": "81689659e0aac630d1ffadfdb0261c1bedba28007733057cca19dfff798649c0",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:064b0bae44c1bdfb12b1ce6eab0ff693d4a338a439054ba7c02f89559317339d"
+    },
+    "neon-realtime": {
+      "computedHash": "51bcdf72565b18f414988123e1402d3cf7ccdb82a7f0138c8d15a45c69a68bbd",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:cafdab5ea25884357f3be806a648a42070d2bf17648a6a0219bf33dea23be967"
+    },
+    "postgres-best-practices": {
+      "computedHash": "568b2ebe413dfe1e5672bec9c51c41f94dc14155c5b3fa807ec0d035d005047e",
+      "source": "neon.com",
+      "sourceType": "well-known",
+      "sourceUrl": "https://neon.com",
+      "wellKnownDigest": "sha256:469aa14484979964d742c204615ae9634fa0cc4cb460770050f9e57f4d61e84f"
+    }
+  },
+  "version": 2
+}

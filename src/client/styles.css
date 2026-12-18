@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NFR-06: Enforce >= 48px touch target ergonomics for offshore field glove/outdoor usability */
+  button,
+  select,
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="datetime-local"],
+  input[type="date"] {
+    min-height: 48px;
+  }
+}
