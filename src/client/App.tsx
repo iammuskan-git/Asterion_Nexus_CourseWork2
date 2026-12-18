@@ -248,7 +248,7 @@ export const App: React.FC = () => {
         </div>
 
         {/* Navigation Tabs (>= 48px touch targets per NFR-06) */}
-        <nav className="max-w-7xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto">
+        <nav className="max-w-7xl mx-auto px-4 pb-2 flex flex-wrap gap-2">
           <NavTab
             active={activeTab === 'INSPECTION'}
             onClick={() => setActiveTab('INSPECTION')}

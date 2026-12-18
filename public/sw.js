@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asterion-nexus-pwa-v2';
+const CACHE_NAME = 'asterion-nexus-pwa-v3';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.svg'];
 
 self.addEventListener('install', (event) => {
@@ -26,8 +26,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.pathname.startsWith('/api/')) {
-    // Network-first with offline cache fallback for GET /api endpoints
+  if (url.pathname.startsWith('/api/') || request.mode === 'navigate') {
+    // Network-first with offline cache fallback for GET /api endpoints and HTML navigations
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -35,12 +35,14 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, cloned));
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(() =>
+          caches.match(request).then((hit) => hit || caches.match('/index.html'))
+        )
     );
     return;
   }
 
-  // App shell & static assets: Stale-while-revalidate
+  // Versioned hashed assets & static icons: Stale-while-revalidate
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
