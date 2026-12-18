@@ -1,9 +1,3 @@
-/**
- * Local Edge Sync Agent — Local Cryptographic Hasher & Idempotent Transaction Generator
- * (CW1 Figure 6.0, BR-04 Signature Binding & BR-05 Offline Idempotency)
- * Computes deterministic SHA-256 digests in the browser matching the server verifier.
- */
-
 import { canonicalStringify, sha256HexBrowser } from '@shared/cryptoUtils';
 import type {
   ClientProject,
@@ -15,20 +9,7 @@ import type {
 } from '@shared/domain';
 import type { OfflineSyncBatchPayload } from '@shared/contracts';
 
-export function generateIdempotencyKey(): string {
-  return `idem-${crypto.randomUUID()}`;
-}
-
-export function getOrCreateDeviceId(): string {
-  const key = 'asterion_edge_device_id';
-  const existing = localStorage.getItem(key);
-  if (existing) return existing;
-  const created = `pwa-edge-${crypto.randomUUID().slice(0, 8)}`;
-  localStorage.setItem(key, created);
-  return created;
-}
-
-export interface RawStepObservationInput {
+export interface StepDraft {
   stepRefNumber: number;
   stepTitle: string;
   stepKind: 'CORE' | 'VARIANT';
@@ -39,12 +20,12 @@ export interface RawStepObservationInput {
   sensorPhotoDataUrl?: string;
 }
 
-export interface SealOfflineReportParams {
+export interface SealParams {
   project: ClientProject;
   procedure: EngineeringProcedure;
   engineerId: string;
   engineerName: string;
-  observations: RawStepObservationInput[];
+  observations: StepDraft[];
   signerName: string;
   signerRole: string;
   signerOrg: string;
@@ -52,29 +33,30 @@ export interface SealOfflineReportParams {
   signatureImageDataUrl: string;
 }
 
+function getDeviceId(): string {
+  const key = 'asterion_edge_device_id';
+  const existing = localStorage.getItem(key);
+  if (existing) return existing;
+  const id = `device-${crypto.randomUUID().slice(0, 8)}`;
+  localStorage.setItem(key, id);
+  return id;
+}
+
+// Seals observations + signature strokes with SHA-256 so the server can detect tampering.
 export async function sealInspectionOffline(
-  params: SealOfflineReportParams
+  params: SealParams
 ): Promise<OfflineSyncBatchPayload> {
-  const capturedTimestamp = new Date().toISOString();
+  const now = new Date().toISOString();
   const evidenceRecords: EvidenceRecord[] = [];
 
   for (const obs of params.observations) {
-    const stepDef = params.procedure.steps.find(
-      (s) => s.stepNumber === obs.stepRefNumber
-    );
+    const step = params.procedure.steps.find((s) => s.stepNumber === obs.stepRefNumber);
     let withinTolerance = true;
-    if (
-      stepDef &&
-      stepDef.targetValue !== undefined &&
-      stepDef.mandatoryTolerance !== undefined
-    ) {
-      if (obs.measuredReading === null || Number.isNaN(obs.measuredReading)) {
-        withinTolerance = false;
-      } else {
-        withinTolerance =
-          Math.abs(obs.measuredReading - stepDef.targetValue) <=
-          stepDef.mandatoryTolerance;
-      }
+    if (step && step.targetValue !== undefined && step.mandatoryTolerance !== undefined) {
+      withinTolerance =
+        obs.measuredReading !== null &&
+        !Number.isNaN(obs.measuredReading) &&
+        Math.abs(obs.measuredReading - step.targetValue) <= step.mandatoryTolerance;
     }
 
     const evidenceHash = await sha256HexBrowser(
@@ -82,7 +64,7 @@ export async function sealInspectionOffline(
         stepRefNumber: obs.stepRefNumber,
         measuredReading: obs.measuredReading,
         notes: obs.notes,
-        capturedAt: capturedTimestamp,
+        capturedAt: now,
       })
     );
 
@@ -98,7 +80,7 @@ export async function sealInspectionOffline(
       notes: obs.notes,
       sensorPhotoDataUrl: obs.sensorPhotoDataUrl,
       evidenceHash,
-      capturedAt: capturedTimestamp,
+      capturedAt: now,
     });
   }
 
@@ -140,7 +122,7 @@ export async function sealInspectionOffline(
     cryptographicDigest,
   };
 
-  const idempotencyKey = generateIdempotencyKey();
+  const idempotencyKey = `idem-${crypto.randomUUID()}`;
   const sealedReport: InspectionReport = {
     reportId: `rep-${crypto.randomUUID().slice(0, 12)}`,
     projectId: params.project.projectId,
@@ -165,7 +147,7 @@ export async function sealInspectionOffline(
 
   return {
     idempotencyKey,
-    clientDeviceId: getOrCreateDeviceId(),
+    clientDeviceId: getDeviceId(),
     transmittedAtUTC: signedTimestamp,
     sealedReport,
   };

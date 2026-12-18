@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asterion-nexus-pwa-v3';
+const CACHE_NAME = 'asterion-nexus-pwa-v4';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.svg'];
 
 self.addEventListener('install', (event) => {

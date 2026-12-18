@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import { createAsterionServer } from '@server/app';
-import { sealInspectionOffline } from '@client/edge-agent/LocalCryptoHasher';
+import { sealInspectionOffline } from '@client/lib/seal';
 import { createIsolatedPostgresTestAdapter } from './helpers/pgTestHarness';
 import type { Express } from 'express';
 import type { OfflineInspectionBundle } from '@shared/contracts';

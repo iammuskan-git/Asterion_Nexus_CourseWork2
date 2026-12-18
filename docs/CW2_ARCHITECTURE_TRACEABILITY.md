@@ -14,11 +14,11 @@ Each conceptual and refactored component from **Coursework 1** is realized as an
 | **`IIdentityAndAccess`** (`Identity & Trust Manager`) | [`IdentityAccessComponent.ts`](../src/server/components/IdentityAccessComponent.ts) | `authenticate()`, `verifySessionToken()`, `checkCurrentAuthority()`, `enforceInformationBarrier()`, `redactConfidentialMetadata()`, `logPrivilegedAction()` |
 | **`IProcedureCatalog`** / **`IProcedureRegistry`** (`Knowledge & Procedure Registry`) | [`ProcedureRegistryComponent.ts`](../src/server/components/ProcedureRegistryComponent.ts) | `getPublishedProcedure()`, `submitProposal()`, `validateRules()`, `branchRegionalVariant()`, `submitPeerReview()`, `publishApprovedProcedure()`, `flagPartnerWithdrawal()` |
 | **`IResourceManager`** / **`ISpecialistAllocation`** (`Specialist Allocation Engine`) | [`SpecialistAllocationComponent.ts`](../src/server/components/SpecialistAllocationComponent.ts) | `verifyCertification()`, `reserveResource()`, `confirmReservation()`, `releaseLock()`, `listEngineers()`, `listTools()` |
-| **`IEvidenceCapture`** / **`IFieldInspectionService`** (`Field Inspection Service`) | [`FieldInspectionComponent.ts`](../src/server/components/FieldInspectionComponent.ts) & [`LocalCryptoHasher.ts`](../src/client/edge-agent/LocalCryptoHasher.ts) | `packageOfflineInspectionBundle()`, `sealAndVerifyReport()`, `verifySignatureIntegrity()`, `sealInspectionOffline()` |
+| **`IEvidenceCapture`** / **`IFieldInspectionService`** (`Field Inspection Service`) | [`FieldInspectionComponent.ts`](../src/server/components/FieldInspectionComponent.ts) & [`seal.ts`](../src/client/lib/seal.ts) | `packageOfflineInspectionBundle()`, `sealAndVerifyReport()`, `verifySignatureIntegrity()`, `sealInspectionOffline()` |
 | **`IOfflineSyncBroker`** / **`ISyncConflictResolver`** (`Sync & Conflict Resolution Engine`) | [`SyncConflictResolverComponent.ts`](../src/server/components/SyncConflictResolverComponent.ts) | `pushOfflineBatch()`, `verifyIdempotencyToken()`, `detectConcurrentProcedureRevision()`, `resolveConflictDiscrepancy()`, `getDelta()` |
 | **`IAuditLedger`** / **`IAuditProvenanceService`** (`Audit & Evidence Ledger`) | [`AuditLedgerComponent.ts`](../src/server/components/AuditLedgerComponent.ts) | `appendLogEntry()`, `verifyProof()`, `verifyEntireChain()`, `reconstructHistoricalSnapshot()`, `generateDossier()` |
 | **`IGovernanceAnalytics`** (`Governance & Privacy Analytics`) | [`GovernanceAnalyticsComponent.ts`](../src/server/components/GovernanceAnalyticsComponent.ts) | `generateDifferentialPrivacyDashboard()`, Laplace noise engine $\text{Lap}(\Delta f/\epsilon)$, anti-inference query budget tracker |
-| **`Local Edge Sync Agent`** (Figure 6.0 Mobile Web Client Tier) | [`EncryptedIndexedDBStore.ts`](../src/client/edge-agent/EncryptedIndexedDBStore.ts), [`LocalCryptoHasher.ts`](../src/client/edge-agent/LocalCryptoHasher.ts), [`sw.js`](../public/sw.js) | Web Crypto `AES-256-GCM` encrypted IndexedDB vault, offline submission outbox queue, Web Crypto `SHA-256` sealer, Service Worker offline caching |
+| **`Local Edge Sync Agent`** (Figure 6.0 Mobile Web Client Tier) | [`storage.ts`](../src/client/lib/storage.ts), [`seal.ts`](../src/client/lib/seal.ts), [`sw.js`](../public/sw.js) | Web Crypto `AES-256-GCM` encrypted IndexedDB vault, offline submission outbox queue, Web Crypto `SHA-256` sealer, Service Worker offline caching |
 
 ---
 
@@ -38,11 +38,11 @@ Each conceptual and refactored component from **Coursework 1** is realized as an
 ## 3. Functional (`FR-01`–`FR-08`) & Non-Functional (`NFR-01`–`NFR-06`) Matrix
 
 - **FR-01 (Identity & Access):** HS256 Zero-Trust JWT issuance & verification (`src/server/utils/crypto.ts`), RBAC middleware (`requireAuth`, `requireRoles` in `apiRouter.ts`), and 6 operational personas (`US-01`–`US-06`).
-- **FR-02 (Procedure Authoring):** [`ProcedureAuthoringStudio.tsx`](../src/client/components/ProcedureAuthoringStudio.tsx) + `ProcedureRegistryComponent.ts`.
-- **FR-03 (Resource Scheduling):** [`SpecialistBookingCalendar.tsx`](../src/client/components/SpecialistBookingCalendar.tsx) + `SpecialistAllocationComponent.ts`.
-- **FR-04 (Offline Execution):** [`FieldInspectionWorkspace.tsx`](../src/client/components/FieldInspectionWorkspace.tsx) + `EncryptedIndexedDBStore.ts` + `public/sw.js`.
-- **FR-05 (Data Synchronization):** Outbox reconciliation console + idempotency replay verifier + Figure 7.0 Dual-Commit conflict bifurcation.
-- **FR-06 (Client Sign-Off):** [`TouchSignatureCanvas.tsx`](../src/client/components/TouchSignatureCanvas.tsx) pointer/touch stroke vector capture + `SHA-256` payload binding.
-- **FR-07 (Immutable Audit):** [`AuditLedgerExplorer.tsx`](../src/client/components/AuditLedgerExplorer.tsx) Merkle chain verifier, `HistoricalSnapshot` reconstructor, and `ForensicDossier` exporter.
-- **FR-08 (Enterprise Analytics):** [`GovernancePrivacyDashboard.tsx`](../src/client/components/GovernancePrivacyDashboard.tsx) Laplace differential privacy dashboard across Aberdeen, Houston, Singapore, Stavanger, and Perth.
+- **FR-02 (Procedure Authoring):** [`ProceduresPage.tsx`](../src/client/pages/ProceduresPage.tsx) + `ProcedureRegistryComponent.ts`.
+- **FR-03 (Resource Scheduling):** [`SchedulingPage.tsx`](../src/client/pages/SchedulingPage.tsx) + `SpecialistAllocationComponent.ts`.
+- **FR-04 (Offline Execution):** [`InspectionsPage.tsx`](../src/client/pages/InspectionsPage.tsx) + `storage.ts` + `public/sw.js`.
+- **FR-05 (Data Synchronization):** [`OutboxPanel.tsx`](../src/client/components/OutboxPanel.tsx) + idempotency replay + Figure 7.0 Dual-Commit conflict bifurcation.
+- **FR-06 (Client Sign-Off):** [`SignaturePad.tsx`](../src/client/components/SignaturePad.tsx) pointer/touch stroke vector capture + `SHA-256` payload binding.
+- **FR-07 (Immutable Audit):** [`AuditPage.tsx`](../src/client/pages/AuditPage.tsx) hash-chain verifier, `HistoricalSnapshot` reconstructor, and `ForensicDossier` exporter.
+- **FR-08 (Enterprise Analytics):** [`AnalyticsPage.tsx`](../src/client/pages/AnalyticsPage.tsx) Laplace differential privacy dashboard across Aberdeen, Houston, Singapore, Stavanger, and Perth.
 - **NFR-01 to NFR-06:** `<100ms` local IndexedDB state updates, `/api/health` availability monitor, Web Crypto `AES-256-GCM` encryption at rest + `SHA-256` hashing, reload-persistent encrypted drafts/outbox, indexed sub-second PostgreSQL `JSONB`/`GIN` WORM queries, and `>= 48px` (`min-h-12`) touch targets with WCAG 2.1 AA Daylight High-Contrast mode.
