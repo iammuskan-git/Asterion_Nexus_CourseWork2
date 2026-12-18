@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/client",
   "functions": {
-    "api/[...path].ts": {
+    "api/index.ts": {
       "maxDuration": 30
     }
   },
@@ -18,6 +18,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__route=$1"
+    },
     {
       "source": "/((?!api/|assets/|sw\\.js|manifest\\.webmanifest|icon-192\\.svg).*)",
       "destination": "/index.html"
