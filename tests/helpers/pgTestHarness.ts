@@ -36,21 +36,21 @@ export async function createIsolatedPostgresTestAdapter(): Promise<PgDatabaseAda
         params: unknown[] = []
       ): Promise<PgQueryResult<TRow>> {
         return baseNeon.withTransaction(async (tx) => {
-          await tx.query(`SET LOCAL search_path TO "${schemaName}", public`);
+          await tx.query(`SET LOCAL search_path TO "${schemaName}"`);
           return tx.query<TRow>(sql, params);
         });
       },
 
       async withTransaction<T>(fn: (tx: PgQueryable) => Promise<T>): Promise<T> {
         return baseNeon.withTransaction(async (tx) => {
-          await tx.query(`SET LOCAL search_path TO "${schemaName}", public`);
+          await tx.query(`SET LOCAL search_path TO "${schemaName}"`);
           return fn(tx);
         });
       },
 
       async execMultiStatement(sql: string): Promise<void> {
         await baseNeon.execMultiStatement(
-          `SET search_path TO "${schemaName}", public;\n${sql}`
+          `SET search_path TO "${schemaName}";\n${sql}`
         );
       },
 

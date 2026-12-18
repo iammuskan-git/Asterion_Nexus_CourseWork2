@@ -125,7 +125,24 @@ export function createNeonPostgresAdapter(
 export async function initializeNeonPostgresSchema(
   db: PgDatabaseAdapter
 ): Promise<void> {
+  // Fast-path for serverless cold starts (e.g. Vercel): skip DDL if schema & WORM trigger already exist in current_schema()
+  const checkRes = await db.query<{
+    audit_tbl: string | null;
+    worm_trg: boolean;
+  }>(
+    `SELECT to_regclass(current_schema() || '.audit_records')::text AS audit_tbl,
+            EXISTS (
+              SELECT 1 FROM pg_trigger
+              WHERE tgname = 'trg_audit_br06_worm'
+                AND tgrelid = to_regclass(current_schema() || '.audit_records')
+            ) AS worm_trg`
+  );
+  if (checkRes.rows[0]?.audit_tbl && checkRes.rows[0]?.worm_trg) {
+    return;
+  }
+
   await db.execMultiStatement(`
+    SELECT pg_advisory_lock(70055001);
     CREATE TABLE IF NOT EXISTS users (
       user_id TEXT PRIMARY KEY,
       legacy_ref_id TEXT NOT NULL,
@@ -329,5 +346,7 @@ export async function initializeNeonPostgresSchema(
       epsilon_spent DOUBLE PRECISION NOT NULL,
       queried_at TEXT NOT NULL
     );
+
+    SELECT pg_advisory_unlock(70055001);
   `);
 }

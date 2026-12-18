@@ -19,5 +19,5 @@
       "@client/*": ["src/client/*"]
     }
   },
-  "include": ["src/**/*", "tests/**/*", "vite.config.ts", "neon.ts"]
+  "include": ["src/**/*", "api/**/*", "tests/**/*", "vite.config.ts", "neon.ts"]
 }

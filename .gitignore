@@ -1,6 +1,11 @@
 node_modules/
 dist/
+api/_server.mjs
 .env
 .env.local
 *.log
 .neon
+.vercel
+
+.vercel
+.env*
